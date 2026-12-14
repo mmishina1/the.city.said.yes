@@ -14,7 +14,7 @@
     --bone: #ECE5D8;
     --dim: #8C8378;
     --amber: #E3A468;
-    --bar: 9vh;
+    --bar: 6.5vh;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: var(--black); color: var(--bone); height: 100%; }
@@ -28,7 +28,7 @@
   .screen { position: fixed; inset: 0; }
   .plate { position: absolute; inset: 0; overflow: hidden; }
   .plate .img {
-    position: absolute; inset: -4%;
+    position: absolute; inset: -1.5%;
     /* colour grade: set per scene (golden hour → dusk → blue hour) */
     background:
       radial-gradient(120% 80% at var(--lx, 70%) var(--ly, 30%), var(--glow, rgba(240,170,110,.55)), transparent 60%),
@@ -87,7 +87,7 @@
   .photo { position: absolute; inset: 0; opacity: 1; filter: contrast(1.04) brightness(.8); }
   .plate .img:has(.photo:not(.loading)) ~ .leak { display: none; }
   .photo.loading { opacity: 0; } .photo { transition: opacity 1.6s ease; }
-  @keyframes drift { from { transform: scale(1.02) translate(0,0); } to { transform: scale(1.08) translate(-1.5%, -1%); } }
+  @keyframes drift { from { transform: scale(1) translate(0,0); } to { transform: scale(1.03) translate(-.6%, -.4%); } }
   .plate::after { content: ""; position: absolute; inset: 0;
     background: linear-gradient(to top, rgba(10,9,8,.94) 0%, rgba(10,9,8,.72) 28%, rgba(10,9,8,.3) 48%, transparent 66%),
                 radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.75) 100%); }
@@ -108,7 +108,8 @@
   .hud .right { display: flex; gap: 22px; align-items: center; }
   .rec::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); margin-right: 8px; vertical-align: 1px; animation: blink 1.6s steps(2) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
-  @keyframes eq { 50% { height: 10px; } }
+  #fs { color: rgba(244,237,225,.75); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+  #fs:hover { color: var(--amber); }
 
   /* inventory = the pocket, also the drop target */
   .pocket { display: flex; align-items: center; gap: 12px; }
@@ -379,6 +380,7 @@
   <span class="rec" id="tc">00:00:00:00</span>
   <span class="title hide-s">The Day the City Said Yes</span>
   <div class="right">
+    <button id="fs" class="mono" onclick="toggleFull()" aria-label="Full screen">⛶ Full screen</button>
     <span id="scn" class="hide-s">—</span>
   </div>
 </div>
@@ -900,7 +902,7 @@ const SCENES = {
   },
   email: {
     n: "00", chapter: "The offer", time: "19:05", grade: "golden", sound: "room",
-    slug: "Insert. The email — Close-up", photo: "photos/email.jpg", bright: 1.1, lift: "-10%", hold: 2000,
+    slug: "Insert. The email — Close-up", photo: "photos/email.jpg", bright: 1.1, pos: "50% 18%", hold: 2000,
     need: "Laptop screen close-up: the job offer, confirm by midnight",
     lines: [
       "You read it twice. Then a third time. Everything you wanted a year ago, in a few lines.",
@@ -1115,6 +1117,14 @@ const TEAM = ["Isabel Lladó", "Nour El Ghobri", "Lucia Jiryes", "Sophia Levy", 
 
 /* no sound: the story is silent, like a photo book */
 function audioInit() {}
+/* full screen: for presenting; the button hides itself where the browser can't do it */
+function toggleFull() {
+  const d = document, el = d.documentElement;
+  if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  else (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
+}
+document.addEventListener("fullscreenchange", () => { const b = document.getElementById("fs"); if (b) b.textContent = document.fullscreenElement ? "Exit full screen" : "⛶ Full screen"; });
+if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) document.addEventListener("DOMContentLoaded", () => { const b = document.getElementById("fs"); if (b) b.style.display = "none"; });
 function startBed() {}
 function duck() {}
 function sfx() {}
