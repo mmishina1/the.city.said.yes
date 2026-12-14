@@ -1002,8 +1002,8 @@ const SCENES = {
       "Outside her shop, the florist waves you over. “Your flatmate Lucía came by. She said to give you this.” A flower, with an invitation: a party at the bar on the corner, from eleven."
     ],
     pick: { hint: "Tap one to look closer. You can only take one", next: "sunset", items: [
-      { obj: "ticket", label: "Take the metro ticket", at: [30, 36], to: "sunset" },
-      { obj: "flower", label: "Take the flower", at: [70, 34], to: "sunset" }
+      { obj: "ticket", label: "Take the metro ticket", at: [21, 20], to: "sunset" },
+      { obj: "flower", label: "Take the flower", at: [84, 22], to: "sunset" }
     ] }
   },
   sunset: {
@@ -1041,25 +1041,35 @@ const SCENES = {
     ] }
   },
   "end-home": {
-    n: "10", chapter: "My place", time: "23:30", grade: "blue", sound: "room", ending: "home",
+    n: "10", chapter: "My place", time: "23:30", grade: "blue", sound: "room",
     slug: "Ext. Your rooftop — Night", photo: "photos/end-home.jpg", photoFull: "photos/end-home-table.jpg", hold: 2500, pos: "62% 50%",
     need: "Rooftop view over city lights; all the objects on a table",
     lines: [
       "You knock on your landlady's door and sign the lease. Then you climb to the rooftop.",
       "POCKET",
-      "You open the laptop and type: “Thank you, but I'm staying.”",
       { line: "This is my place." }
-    ]
+    ],
+    choices: { hint: "The email is still waiting", items: [["Write back", "reply"]] }
   },
   "end-people": {
-    n: "10", chapter: "My people", time: "23:15", grade: "blue", sound: "crowd", ending: "people",
+    n: "10", chapter: "My people", time: "23:15", grade: "blue", sound: "crowd",
     slug: "Int. A crowded bar — Night", photo: "photos/end-people.jpg", bright: 1.25, pos: "22% 50%",
     need: "A packed bar at night, friends at the counter",
     lines: [
       "The bar is packed. Lucía, the waiter from your café, even the florist.",
       "“You disappeared. We missed you.”",
-      "At 23:59 you answer the email: “Thank you, but I'm staying.”",
       { line: "These are my people." }
+    ],
+    choices: { hint: "The email is still waiting", items: [["Write back", "reply"]] }
+  },
+  /* the answer: the last frame of both "stay" endings (which one is set from the scene before) */
+  reply: {
+    n: "11", chapter: "My place", time: "23:59", grade: "blue", sound: "room", ending: "home",
+    slug: "Insert. Her phone — Night", photo: "photos/reply.jpg", hold: 1500,
+    need: "Her hands typing the reply on her phone, city lights behind",
+    lines: [
+      "One minute to midnight. You take out your phone and write back to Marta.",
+      { line: "“Thank you, but I'm staying.”" }
     ]
   },
   "end-bridge": {
@@ -1112,7 +1122,7 @@ const LOOK = {
 };
 const ENDINGS = { home: "My place", people: "My people", bridge: "Leaving, but it's mine" };
 
-const AI_NOTE = "Most frames are our own photographs of Madrid. Four frames (the key, almost midnight, the fountain and the table on the roof) were generated with AI from our storyboard. The object illustrations and the website were made with the help of AI.";
+const AI_NOTE = "Most frames are our own photographs of Madrid. Some frames (the room, the email, the key, the florist, almost midnight, the fountain, the table on the roof and the reply) were generated with AI from our storyboard. The object illustrations and the website were made with the help of AI.";
 const TEAM = ["Isabel Lladó", "Nour El Ghobri", "Lucia Jiryes", "Sophia Levy", "Angelina Saviozzi", "Alia El Hadidi", "Maryana Mishina"];
 
 /* no sound: the story is silent, like a photo book */
@@ -1291,6 +1301,7 @@ function showAbout() {
 function renderScene(id) {
   clearTimers(); current = id;
   const s = SCENES[id];
+  if (id === "reply") { const ppl = path[path.length - 1] === "end-people"; s.ending = ppl ? "people" : "home"; s.chapter = ENDINGS[s.ending]; }
   path.push(id); saveFrame(id); curLines = linesFor(id);
   setInv();
   document.getElementById("scn").textContent = "Sc. " + s.n;
